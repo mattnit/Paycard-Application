@@ -69,3 +69,30 @@ jobs:
           context: .
           push: true
           tags: ${{ steps.meta.outputs.tags }}
+
+  # Runs on your own PC via a self-hosted runner (Windows, PowerShell)
+  deploy:
+    needs: docker-publish
+    runs-on: [self-hosted, windows]
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Pull new image
+        run: docker pull ghcr.io/mattnit/paycard-application:latest
+
+      - name: Stop old container
+        run: |
+          if (docker ps -aq -f name=paycard) { docker rm -f paycard }
+
+      - name: Start new container
+        run: |
+          docker run -d --name paycard --restart unless-stopped `
+            -p 8080:8080 `
+            -v paycard-data:/app/data `
+            -e SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8081/realms/paycard `
+            -e SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://host.docker.internal:8081/realms/paycard/protocol/openid-connect/certs `
+            ghcr.io/mattnit/paycard-application:latest
