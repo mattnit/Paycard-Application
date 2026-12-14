@@ -73,7 +73,7 @@ jobs:
   # Runs on your own PC via a self-hosted runner (Windows, PowerShell)
   deploy:
     needs: docker-publish
-    runs-on: [ self-hosted, windows ]
+    runs-on: [self-hosted, windows]
     permissions:
       contents: read
       packages: read
@@ -81,7 +81,7 @@ jobs:
       - name: Check token
         env:
           GHCR_TOKEN: ${{ secrets.GHCR_PAT }}
-        run:
+        run: |
           Write-Host "Token length: $($env:GHCR_TOKEN.Length)"
 
       - name: Log in to GHCR
