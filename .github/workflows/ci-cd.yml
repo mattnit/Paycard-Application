@@ -79,7 +79,9 @@ jobs:
       packages: read
     steps:
       - name: Log in to GHCR
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+        env:
+          GHCR_TOKEN: ${{ secrets.GHCR_PAT }}
+        run: $env:GHCR_TOKEN | docker login ghcr.io -u mattnit --password-stdin
 
       - name: Pull new image
         run: docker pull ghcr.io/mattnit/paycard-application:latest
