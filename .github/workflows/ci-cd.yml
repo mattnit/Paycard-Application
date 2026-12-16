@@ -88,7 +88,7 @@ jobs:
       - name: Start new container
         run: |
           docker run -d --name paycard --restart unless-stopped `
-            -p 8080:8080 `
+            -p 8082:8080 `
             -v paycard-data:/app/data `
             -e SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8081/realms/paycard `
             -e SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://host.docker.internal:8081/realms/paycard/protocol/openid-connect/certs `
